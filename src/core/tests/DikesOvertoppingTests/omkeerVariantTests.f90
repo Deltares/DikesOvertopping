@@ -1113,6 +1113,9 @@ subroutine omkeerVariantWideBerm1
     real(kind=wp)                  :: dikeHeight
     type(tpOvertoppingInput)       :: modelFactors
     real(kind=wp)                  :: givenDischarge    !< discharge to iterate to
+    real(kind=wp), parameter       :: expected_dikeheight = 5.01428_wp
+    real(kind=wp), parameter       :: expected_z2         = 2.88462_wp
+    real(kind=wp)                  :: shift_xcoords
     type(tMessage)                 :: error
 
     call init_modelfactors_and_load(modelFactors)
@@ -1136,16 +1139,17 @@ subroutine omkeerVariantWideBerm1
     dikeHeight     = 8.28_wp
     call iterateToGivenDischarge(load, geometryF1, givenDischarge, dikeHeight, modelFactors, overtopping, error)
 
-    call assert_comparable(dikeHeight, 5.01428_wp, 1d-4, "compare dike height, geometry 1")
-    call assert_comparable(overtopping%z2, 2.88462_wp, 1d-4, "compare z 2%, geometry 1")
+    call assert_comparable(dikeHeight, expected_dikeheight, 1d-4, "compare dike height, geometry 1")
+    call assert_comparable(overtopping%z2, expected_z2, 1d-4, "compare z 2%, geometry 1")
     call assert_comparable(overtopping%qo, givenDischarge, 1d-4, "compare computed discharge, geometry 1")
 
     geometryF2 = geometryF1
-    geometryF2%xcoords = [0.0_wp, 19.754_wp, 34.254_wp, 37.944_wp] ! same as geometryF2, but shifted
+    shift_xcoords = geometryF1%xcoords(1)
+    geometryF2%xcoords = geometryF1%xcoords - shift_xcoords
     call iterateToGivenDischarge(load, geometryF2, givenDischarge, dikeHeight, modelFactors, overtopping, error)
 
-    call assert_comparable(dikeHeight, 5.01428_wp, 1d-4, "compare dike height, geometry 2")
-    call assert_comparable(overtopping%z2, 2.88462_wp, 1d-4, "compare z 2%, geometry 2")
+    call assert_comparable(dikeHeight, expected_dikeheight, 1d-4, "compare dike height, geometry 2")
+    call assert_comparable(overtopping%z2, expected_z2, 1d-4, "compare z 2%, geometry 2")
     call assert_comparable(overtopping%qo, givenDischarge, 1d-4, "compare computed discharge, geometry 2")
 
 end subroutine omkeerVariantWideBerm1
@@ -1158,6 +1162,9 @@ subroutine omkeerVariantWideBerm2
     real(kind=wp)                  :: dikeHeight
     type(tpOvertoppingInput)       :: modelFactors
     real(kind=wp)                  :: givenDischarge    !< discharge to iterate to
+    real(kind=wp), parameter       :: expected_dikeheight = 6.16232_wp
+    real(kind=wp), parameter       :: expected_z2         = 3.27121_wp
+    real(kind=wp)                  :: shift_xcoords
     type(tMessage)                 :: error
 
     call init_modelfactors_and_load(modelFactors)
@@ -1174,23 +1181,24 @@ subroutine omkeerVariantWideBerm2
 
     load%h        =  4.0_wp
     load%phi      = 89.0_wp
-    load%Hm0      =  3.0_wp
-    load%Tm_10    =  4.5_wp
+    load%Hm0      =  2.5_wp
+    load%Tm_10    =  6.0_wp
 
     givenDischarge = 5d-2
     dikeHeight     =  6.6_wp
     call iterateToGivenDischarge(load, geometryF1, givenDischarge, dikeHeight, modelFactors, overtopping, error)
 
-    call assert_comparable(dikeHeight, 5.84729_wp, 1d-4, "compare dike height, geometry 1")
-    call assert_comparable(overtopping%z2, 3.08704_wp, 1d-4, "compare z 2%, geometry 1")
+    call assert_comparable(dikeHeight, expected_dikeheight, 1d-4, "compare dike height, geometry 1")
+    call assert_comparable(overtopping%z2, expected_z2, 1d-4, "compare z 2%, geometry 1")
     call assert_comparable(overtopping%qo, givenDischarge, 1d-4, "compare computed discharge, geometry 1")
 
     geometryF2 = geometryF1
-    geometryF2%xcoords = [0.0_wp, 19.754_wp, 34.254_wp, 37.944_wp] ! same as geometryF2, but shifted
+    shift_xcoords = geometryF1%xcoords(1)
+    geometryF2%xcoords = geometryF1%xcoords - shift_xcoords
     call iterateToGivenDischarge(load, geometryF2, givenDischarge, dikeHeight, modelFactors, overtopping, error)
 
-    call assert_comparable(dikeHeight, 5.84729_wp, 1d-4, "compare dike height, geometry 2")
-    call assert_comparable(overtopping%z2, 3.08704_wp, 1d-4, "compare z 2%, geometry 2")
+    call assert_comparable(dikeHeight, expected_dikeheight, 1d-4, "compare dike height, geometry 2")
+    call assert_comparable(overtopping%z2, expected_z2, 1d-4, "compare z 2%, geometry 2")
     call assert_comparable(overtopping%qo, givenDischarge, 1d-4, "compare computed discharge, geometry 2")
 
 end subroutine omkeerVariantWideBerm2
