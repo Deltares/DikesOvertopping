@@ -164,6 +164,9 @@ function getForeshoreCase () result(foreshoreCase)
    integer           :: i              !< loop counter
    real(kind=wp)     :: hBerm          !< average berm height (m)
    real(kind=wp)     :: B              !< width of berm segment (m)
+   
+   logical  :: isAdaptedToForeshore
+   integer  :: ipos(1)
 
    ! determine foreshore case:
    !  0 = no foreshores
@@ -183,8 +186,11 @@ function getForeshoreCase () result(foreshoreCase)
             ! determine the width of the berm segment
             B = geometry%CoordDiff%x(i)
 
+            ipos = findloc(geometry%wideBermSegment, i)
+            isAdaptedToForeshore = (ipos(1) > 0)
+
             ! determine if the berm segment is a foreshore
-            if (B >= load%L0 .or. geometry%isAdaptedToForeshore) then
+            if (B >= load%L0 .or. isAdaptedToForeshore) then
 
                ! compare height of the foreshore to local water level
                if (load%h < geometry%Coordinates%y(i)) then

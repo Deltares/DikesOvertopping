@@ -39,6 +39,8 @@
    use typeForLoad
    private :: wp
 
+   integer, parameter :: maxBermSegments = 2
+
    !> tpCoordinatePair: structure with a vector of x and y coordinates
    type, public :: tpCoordinatePair
       integer                     :: N = 0            !< number of coordinates
@@ -56,7 +58,7 @@
       integer, allocatable        :: segmentTypes(:)             !< vector with segment types (1=slope,2=berm,3=other)
       integer                     :: NbermSegments               !< number of berm segments
       character                   :: splitId                     !< id for B and F splitted type geometries
-      logical                     :: isAdaptedToForeshore = .false.
+      integer                     :: wideBermSegment(maxBermSegments) = 0  !< list of indexes of wide berm segments
       type(tpGeometries), pointer :: parent => null()            !< (temp) pointer to all geometries
    end type tpGeometry
 
