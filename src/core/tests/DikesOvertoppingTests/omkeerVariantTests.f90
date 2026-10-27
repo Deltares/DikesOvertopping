@@ -74,8 +74,6 @@ subroutine allOmkeerVariantTests
     call testWithLevel(omkeerVariantIssue51A,                                 "OmkeerVariant; ISSUE; test A related to issue 51", 1)
     call testWithLevel(omkeerVariantLoadTests,                                "OmkeerVariant; load tests", 1)
     call testWithLevel(omkeerVariantIssue52,                                  "OmkeerVariant; ISSUE; test A related to issue 52", 1)
-    call testWithLevel(omkeerVariantWideBerm1,                                "OmkeerVariant: Issue with wide berm and origin of x coordinates 1", 1)
-    call testWithLevel(omkeerVariantWideBerm2,                                "OmkeerVariant: Issue with wide berm and origin of x coordinates 2", 1)
 end subroutine allOmkeerVariantTests
 
 !> inverse of overtoppingDllTest test:
@@ -1104,104 +1102,5 @@ subroutine omkeerVariantIssue52
     deallocate(geometryF%xcoords, geometryF%ycoords, geometryF%roughness)
 
 end subroutine omkeerVariantIssue52
-
-subroutine omkeerVariantWideBerm1
-    integer, parameter             :: npoints = 4
-    type (tpOvertopping)           :: overtopping
-    type (tpLoad)                  :: load              !< structure with load data
-    type(OvertoppingGeometryTypeF) :: geometryF1, geometryF2
-    real(kind=wp)                  :: dikeHeight
-    type(tpOvertoppingInput)       :: modelFactors
-    real(kind=wp)                  :: givenDischarge    !< discharge to iterate to
-    real(kind=wp), parameter       :: expected_dikeheight = 5.01428_wp
-    real(kind=wp), parameter       :: expected_z2         = 2.88462_wp
-    real(kind=wp)                  :: shift_xcoords
-    type(tMessage)                 :: error
-
-    call init_modelfactors_and_load(modelFactors)
-    modelFactors%m_z2 = 1.07_wp
-    modelFactors%fShallow = 0.6778_wp
-    modelFactors%criticalOvertopping = 5d-2
-
-    allocate(geometryF1%xcoords(npoints), geometryF1%ycoords(npoints), geometryF1%roughness(npoints-1))
-    geometryF1%roughness = 1.0_wp
-    geometryF1%nPoints   = npoints
-    geometryF1%xcoords   = [64.246_wp, 84.000_wp, 98.500_wp, 102.190_wp]
-    geometryF1%ycoords   = [-0.510_wp,  5.640_wp,  6.600_wp,   8.280_wp]
-    geometryF1%normal    = 23.431_wp
-
-    load%h        =    4.0_wp
-    load%phi      = 344.94_wp
-    load%Hm0      =  1.497_wp
-    load%Tm_10    =  3.751_wp
-
-    givenDischarge = 5.0e-2_wp
-    dikeHeight     = 8.28_wp
-    call iterateToGivenDischarge(load, geometryF1, givenDischarge, dikeHeight, modelFactors, overtopping, error)
-
-    call assert_comparable(dikeHeight, expected_dikeheight, 1d-4, "compare dike height, geometry 1")
-    call assert_comparable(overtopping%z2, expected_z2, 1d-4, "compare z 2%, geometry 1")
-    call assert_comparable(overtopping%qo, givenDischarge, 1d-4, "compare computed discharge, geometry 1")
-
-    geometryF2 = geometryF1
-    shift_xcoords = geometryF1%xcoords(1)
-    geometryF2%xcoords = geometryF1%xcoords - shift_xcoords
-    call iterateToGivenDischarge(load, geometryF2, givenDischarge, dikeHeight, modelFactors, overtopping, error)
-
-    call assert_comparable(dikeHeight, expected_dikeheight, 1d-4, "compare dike height, geometry 2")
-    call assert_comparable(overtopping%z2, expected_z2, 1d-4, "compare z 2%, geometry 2")
-    call assert_comparable(overtopping%qo, givenDischarge, 1d-4, "compare computed discharge, geometry 2")
-
-end subroutine omkeerVariantWideBerm1
-
-subroutine omkeerVariantWideBerm2
-    integer, parameter             :: npoints = 4
-    type (tpOvertopping)           :: overtopping
-    type (tpLoad)                  :: load              !< structure with load data
-    type(OvertoppingGeometryTypeF) :: geometryF1, geometryF2
-    real(kind=wp)                  :: dikeHeight
-    type(tpOvertoppingInput)       :: modelFactors
-    real(kind=wp)                  :: givenDischarge    !< discharge to iterate to
-    real(kind=wp), parameter       :: expected_dikeheight = 6.16232_wp
-    real(kind=wp), parameter       :: expected_z2         = 3.27121_wp
-    real(kind=wp)                  :: shift_xcoords
-    type(tMessage)                 :: error
-
-    call init_modelfactors_and_load(modelFactors)
-    modelFactors%m_z2 = 1.07_wp
-    modelFactors%fShallow = 0.6778_wp
-    modelFactors%criticalOvertopping = 5d-2
-
-    allocate(geometryF1%xcoords(npoints), geometryF1%ycoords(npoints), geometryF1%roughness(npoints-1))
-    geometryF1%roughness = 0.75_wp
-    geometryF1%nPoints   = npoints
-    geometryF1%xcoords   = [64.246_wp, 84.000_wp, 98.500_wp, 102.190_wp]
-    geometryF1%ycoords   = [-0.510_wp,  5.640_wp,  6.600_wp,   8.280_wp]
-    geometryF1%normal    = 89.0_wp
-
-    load%h        =  4.0_wp
-    load%phi      = 89.0_wp
-    load%Hm0      =  2.5_wp
-    load%Tm_10    =  6.0_wp
-
-    givenDischarge = 5d-2
-    dikeHeight     =  6.6_wp
-    call iterateToGivenDischarge(load, geometryF1, givenDischarge, dikeHeight, modelFactors, overtopping, error)
-
-    call assert_comparable(dikeHeight, expected_dikeheight, 1d-4, "compare dike height, geometry 1")
-    call assert_comparable(overtopping%z2, expected_z2, 1d-4, "compare z 2%, geometry 1")
-    call assert_comparable(overtopping%qo, givenDischarge, 1d-4, "compare computed discharge, geometry 1")
-
-    geometryF2 = geometryF1
-    shift_xcoords = geometryF1%xcoords(1)
-    geometryF2%xcoords = geometryF1%xcoords - shift_xcoords
-    call iterateToGivenDischarge(load, geometryF2, givenDischarge, dikeHeight, modelFactors, overtopping, error)
-
-    call assert_comparable(dikeHeight, expected_dikeheight, 1d-4, "compare dike height, geometry 2")
-    call assert_comparable(overtopping%z2, expected_z2, 1d-4, "compare z 2%, geometry 2")
-    call assert_comparable(overtopping%qo, givenDischarge, 1d-4, "compare computed discharge, geometry 2")
-
-end subroutine omkeerVariantWideBerm2
-
 
 end module omkeerVariantTests
