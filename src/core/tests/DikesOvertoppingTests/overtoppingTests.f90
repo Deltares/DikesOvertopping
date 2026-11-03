@@ -36,6 +36,7 @@ module overtoppingTests
     use dllFewsTests
     use omkeerVariantTests
     use overtoppingUnitTests
+    use wideBermTests
 
     implicit none
     private
@@ -59,6 +60,9 @@ subroutine allovertoppingTests
     ! test for 'omkeerVariant'
     call allOmkeerVariantTests
 
+    ! test for wide berms
+    call allWideBermTests
+    
     !
     ! Test using external dll, Java/FEWS interface
     call allOvertoppingDllFewsTests
