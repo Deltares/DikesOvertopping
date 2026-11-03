@@ -49,6 +49,7 @@ contains
 subroutine allWideBermTests
     call testWithLevel(wideBermTest1, "Issue with wide berm and origin of x coordinates 1", 1)
     call testWithLevel(wideBermTest2, "Issue with wide berm and origin of x coordinates 2", 1)
+    call testWithLevel(wideBermTest2WithTwoBerms, "Issue with two berms and origin of x coordinates", 1)
 end subroutine allWideBermTests
 
 subroutine wideBermTest1
@@ -148,5 +149,52 @@ subroutine wideBermTest2
     call assert_comparable(overtopping%qo, givenDischarge, 1d-4, "compare computed discharge, geometry 2")
 
 end subroutine wideBermTest2
+
+subroutine wideBermTest2WithTwoBerms
+    integer, parameter             :: npoints = 6
+    type (tpOvertopping)           :: overtopping
+    type (tpLoad)                  :: load              !< structure with load data
+    type(OvertoppingGeometryTypeF) :: geometryF1, geometryF2
+    real(kind=wp)                  :: dikeHeight, reference_dikeheight, reference_z2
+    type(tpOvertoppingInput)       :: modelFactors
+    real(kind=wp)                  :: givenDischarge    !< discharge to iterate to
+    real(kind=wp)                  :: shift_xcoords
+    type(tMessage)                 :: error
+
+    call init_modelfactors_and_load(modelFactors)
+    modelFactors%m_z2 = 1.07_wp
+    modelFactors%fShallow = 0.6778_wp
+    modelFactors%criticalOvertopping = 5d-2
+
+    allocate(geometryF1%xcoords(npoints), geometryF1%ycoords(npoints), geometryF1%roughness(npoints-1))
+    geometryF1%roughness = 0.75_wp
+    geometryF1%nPoints   = npoints
+    geometryF1%xcoords   = [44.246_wp, 54.000_wp, 77.000_wp, 81.500_wp, 98.500_wp, 102.190_wp]
+    geometryF1%ycoords   = [-0.510_wp,  4.640_wp,  5.640_wp,  6.600_wp,  7.600_wp,   9.280_wp]
+    geometryF1%normal    = 89.0_wp
+
+    load%h        =  5.0_wp
+    load%phi      = 89.0_wp
+    load%Hm0      =  2.5_wp
+    load%Tm_10    =  6.0_wp
+
+    givenDischarge = 5d-2
+    dikeHeight     =  6.6_wp
+    call iterateToGivenDischarge(load, geometryF1, givenDischarge, dikeHeight, modelFactors, overtopping, error)
+
+    reference_dikeheight = dikeHeight
+    reference_z2 = overtopping%z2
+    call assert_comparable(overtopping%qo, givenDischarge, 1d-4, "compare computed discharge, geometry 1")
+
+    geometryF2 = geometryF1
+    shift_xcoords = geometryF1%xcoords(1)
+    geometryF2%xcoords = geometryF1%xcoords - shift_xcoords
+    call iterateToGivenDischarge(load, geometryF2, givenDischarge, dikeHeight, modelFactors, overtopping, error)
+
+    call assert_comparable(dikeHeight, reference_dikeheight, 1d-4, "compare dike height, geometry 2")
+    call assert_comparable(overtopping%z2, reference_z2, 1d-4, "compare z 2%, geometry 2")
+    call assert_comparable(overtopping%qo, givenDischarge, 1d-4, "compare computed discharge, geometry 2")
+
+end subroutine wideBermTest2WithTwoBerms
 
 end module wideBermTests
