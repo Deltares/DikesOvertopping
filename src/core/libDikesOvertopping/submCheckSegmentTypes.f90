@@ -38,7 +38,7 @@ module subroutine checkSegmentTypes(geometry, error)
 
    ! check number of berm segments
    if (error%errorCode == 0) then
-      if (geometry%NbermSegments > 2) then
+      if (geometry%NbermSegments > maxBermSegments) then
          error%errorCode = 1
          call GetMSGmax2berm_segments(error%Message)
       endif
